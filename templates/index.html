@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Neural Network MNIST Visualizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <aside class="panel controls-panel" aria-label="Network controls">
+          <div class="brand-block">
+            <p class="eyebrow">MNIST lab</p>
+            <h1>Neural Network Visualizer</h1>
+            <p>Customize layers, inspect digit classification, and watch training parameters move.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="group-heading">
+              <span>Architecture</span>
+              <button class="icon-button" id="resetNetwork" title="Reset network" aria-label="Reset network">↺</button>
+            </div>
+            <label for="hiddenLayers">Hidden neurons per layer</label>
+            <input id="hiddenLayers" type="text" value="56, 36" autocomplete="off">
+            <div class="quick-row">
+              <button data-preset="32">1 layer</button>
+              <button data-preset="64, 32">2 layers</button>
+              <button data-preset="80, 48, 24">3 layers</button>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <label>
+              Activation
+              <select id="activation">
+                <option value="relu">ReLU</option>
+                <option value="leaky_relu">Leaky ReLU</option>
+                <option value="tanh">Tanh</option>
+                <option value="sigmoid">Sigmoid</option>
+              </select>
+            </label>
+            <label>
+              Initializer
+              <select id="initializer">
+                <option value="he">He</option>
+                <option value="xavier">Xavier</option>
+                <option value="small">Small random</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="group-heading">
+              <span>Training</span>
+              <output id="epochOutput">8 epochs</output>
+            </div>
+            <label for="epochs">Epochs</label>
+            <input id="epochs" type="range" min="1" max="30" value="8">
+            <label for="learningRate">Learning rate</label>
+            <input id="learningRate" type="range" min="0.005" max="0.16" step="0.005" value="0.035">
+            <div class="meter-line">
+              <span>0.005</span>
+              <output id="lrOutput">0.035</output>
+              <span>0.16</span>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <label>
+              Algorithm
+              <select id="algorithm">
+                <option value="mini_batch">Mini-batch GD</option>
+                <option value="sgd">SGD</option>
+                <option value="batch">Batch GD</option>
+              </select>
+            </label>
+            <label>
+              Batch size
+              <input id="batchSize" type="number" min="4" max="128" value="24">
+            </label>
+          </div>
+
+          <div class="control-grid">
+            <label>
+              Training samples
+              <input id="sampleCount" type="number" min="80" max="1200" step="20" value="500">
+            </label>
+            <label>
+              Animation speed
+              <select id="speed">
+                <option value="900">Relaxed</option>
+                <option value="560" selected>Normal</option>
+                <option value="260">Fast</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="primary" id="classifyBtn">Classify Sample</button>
+            <button class="accent" id="trainBtn">Train</button>
+          </div>
+          <p class="status-line" id="statusLine">Loading samples from NeuralNetworkMNIST...</p>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-header">
+            <div>
+              <p class="eyebrow">Live architecture</p>
+              <h2 id="architectureTitle">784 → 56 → 36 → 10</h2>
+            </div>
+            <div class="prediction-chip">
+              <span>Prediction</span>
+              <strong id="predictionValue">-</strong>
+            </div>
+          </div>
+
+          <div class="visual-band">
+            <svg id="networkSvg" role="img" aria-label="Animated neural network diagram"></svg>
+          </div>
+
+          <div class="sample-strip" id="sampleStrip" aria-label="Sample MNIST images"></div>
+        </section>
+
+        <aside class="panel insight-panel" aria-label="Training and prediction insight">
+          <div class="selected-sample">
+            <div class="sample-preview-wrap">
+              <img id="selectedPreview" alt="Selected MNIST sample">
+            </div>
+            <div>
+              <p class="eyebrow">Selected sample</p>
+              <h2 id="sampleLabel">Choose a digit</h2>
+              <p id="sampleName">No upload needed. Pick one of the dataset images below.</p>
+            </div>
+          </div>
+
+          <div class="probability-list" id="probabilityList"></div>
+
+          <div class="training-summary">
+            <div>
+              <span>Loss</span>
+              <strong id="lossValue">-</strong>
+            </div>
+            <div>
+              <span>Accuracy</span>
+              <strong id="accuracyValue">-</strong>
+            </div>
+            <div>
+              <span>Epoch</span>
+              <strong id="epochValue">-</strong>
+            </div>
+          </div>
+
+          <canvas id="historyChart" width="560" height="180" aria-label="Training history chart"></canvas>
+
+          <div class="parameter-panel">
+            <div class="group-heading">
+              <span>Parameter movement</span>
+              <small id="paramCaption">Weights initialize after classification or training.</small>
+            </div>
+            <div id="parameterBars"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

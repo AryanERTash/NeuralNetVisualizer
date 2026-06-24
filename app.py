@@ -8,8 +8,13 @@ from flask import Flask, jsonify, render_template, request, send_file
 from PIL import Image
 
 
+
+
 BASE_DIR = Path(__file__).resolve().parent
-DATASET_DIR = BASE_DIR / "NeuralNetworkMNIST" / "dataset"
+DATASET_DIR = BASE_DIR / "static" / "NeuralNetworkMNIST" / "dataset"
+
+
+
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 MAX_TRAIN_SAMPLES = 1200
 MAX_EPOCHS = 30
